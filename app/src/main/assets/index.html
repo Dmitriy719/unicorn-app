@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#ffd9ec">
-  <title>Угости питомца</title>
+  <title>Весёлые друзья</title>
   <style>
     :root { --pink: #ff7eb3; --text: #5b3b52; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -23,20 +23,29 @@
       color: var(--text);
     }
     button:focus { outline: none; }
-    #score {
-      position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%;
-      transform: translateX(-50%); z-index: 10;
+    #topBar {
+      position: fixed; top: max(12px, env(safe-area-inset-top));
+      left: 50%; transform: translateX(-50%); z-index: 10;
+      display: flex; gap: 8px; align-items: center;
       background: rgba(255,255,255,.92); border-radius: 999px;
-      padding: .45em 1em; font-size: clamp(24px, 6vmin, 42px);
-      font-weight: 800; box-shadow: 0 6px 0 rgba(0,0,0,.08); white-space: nowrap;
+      padding: .4em .9em; box-shadow: 0 6px 0 rgba(0,0,0,.08);
+      font-size: clamp(18px, 4.5vmin, 32px); font-weight: 800;
+    }
+    #task {
+      position: fixed; top: calc(max(12px, env(safe-area-inset-top)) + 60px);
+      left: 50%; transform: translateX(-50%); z-index: 10;
+      background: rgba(255,230,120,.95); border-radius: 20px;
+      padding: .35em .9em; box-shadow: 0 6px 0 rgba(0,0,0,.08);
+      font-size: clamp(20px, 5vmin, 34px); font-weight: 800;
+      max-width: 92vw; text-align: center;
     }
     #field { position: fixed; inset: 0; z-index: 1; }
     .item {
       position: absolute;
       width: clamp(84px, 20vmin, 140px); height: clamp(84px, 20vmin, 140px);
       border: 0; border-radius: 28px;
-      background: rgba(255,255,255,.62);
-      box-shadow: 0 8px 0 rgba(0,0,0,.08), 0 0 0 4px rgba(255,255,255,.35);
+      background: rgba(255,255,255,.8);
+      box-shadow: 0 8px 0 rgba(0,0,0,.08), 0 0 0 4px rgba(255,255,255,.5);
       font-size: clamp(52px, 13vmin, 92px); line-height: 1;
       display: grid; place-items: center; cursor: pointer;
       touch-action: manipulation; transition: transform .12s ease;
@@ -44,11 +53,17 @@
     }
     .item:active { transform: scale(.94); }
     .item.pop { pointer-events: none; animation: pop .38s ease-out forwards; }
+    .item.wrong { animation: shake .4s ease; }
     @keyframes appear { from { transform: scale(0); opacity: .3; } to { transform: scale(1); opacity: 1; } }
     @keyframes pop {
       0% { transform: scale(1); opacity: 1; }
       70% { transform: scale(1.18); opacity: .9; }
       100% { transform: scale(0); opacity: 0; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px) rotate(-5deg); background: #ffcccc; }
+      75% { transform: translateX(10px) rotate(5deg); background: #ffcccc; }
     }
     #pet {
       position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom));
@@ -92,97 +107,167 @@
     .overlay {
       position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
       padding: 18px; background: rgba(255, 245, 250, .92);
+      overflow-y: auto;
     }
     .card {
       width: min(92vw, 460px); background: rgba(255,255,255,.96);
       border-radius: 34px; box-shadow: 0 12px 0 rgba(0,0,0,.08);
-      padding: 28px 22px; text-align: center;
+      padding: 24px 18px; text-align: center;
     }
-    .card h1 { margin: 0 0 12px; font-size: clamp(30px, 7vmin, 48px); line-height: 1.08; }
-    .card p { margin: 0 0 20px; font-size: clamp(20px, 4.5vmin, 30px); line-height: 1.25; }
-    .petGrid {
+    .card h1 { margin: 0 0 10px; font-size: clamp(28px, 6.5vmin, 44px); line-height: 1.08; }
+    .card p { margin: 0 0 16px; font-size: clamp(18px, 4vmin, 26px); line-height: 1.25; }
+    .petGrid, .modeGrid {
       display: grid; grid-template-columns: repeat(2, 1fr);
-      gap: 14px; margin: 18px 0;
+      gap: 12px; margin: 14px 0;
     }
-    .petBtn {
-      border: 0; border-radius: 24px;
+    .modeGrid { grid-template-columns: 1fr; }
+    .petBtn, .modeBtn {
+      border: 0; border-radius: 22px;
       background: linear-gradient(180deg, #fff, #ffe6f3);
-      padding: 18px 10px; cursor: pointer; touch-action: manipulation;
+      padding: 14px 10px; cursor: pointer; touch-action: manipulation;
       box-shadow: 0 6px 0 rgba(0,0,0,.08);
       display: flex; flex-direction: column; align-items: center; gap: 4px;
     }
-    .petBtn:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0,0,0,.08); }
-    .petBtn .emoji { font-size: clamp(54px, 13vmin, 84px); line-height: 1; }
-    .petBtn .name { font-size: clamp(18px, 4vmin, 26px); font-weight: 700; color: var(--text); }
+    .modeBtn { flex-direction: row; justify-content: flex-start; padding: 14px 18px; gap: 12px; }
+    .petBtn:active, .modeBtn:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0,0,0,.08); }
+    .petBtn .emoji, .modeBtn .emoji { font-size: clamp(48px, 12vmin, 78px); line-height: 1; }
+    .modeBtn .emoji { font-size: clamp(40px, 10vmin, 64px); }
+    .petBtn .name, .modeBtn .name { font-size: clamp(16px, 3.8vmin, 22px); font-weight: 700; color: var(--text); }
+    .modeBtn .desc { font-size: clamp(13px, 3vmin, 17px); color: #886; font-weight: 500; display: block; }
     .bigBtn {
       border: 0; border-radius: 999px;
       background: linear-gradient(180deg, #ff98c5, #ff6ba9);
       color: white; font-weight: 900;
-      font-size: clamp(26px, 6.5vmin, 44px);
+      font-size: clamp(22px, 5.5vmin, 36px);
       padding: .58em 1.2em; box-shadow: 0 8px 0 rgba(0,0,0,.12);
-      cursor: pointer; touch-action: manipulation;
+      cursor: pointer; touch-action: manipulation; margin: 6px;
     }
     .bigBtn:active { transform: translateY(3px); box-shadow: 0 5px 0 rgba(0,0,0,.12); }
-    .emojiRow { font-size: clamp(42px, 10vmin, 72px); margin: 10px 0 18px; line-height: 1; }
+    .emojiRow { font-size: clamp(38px, 9vmin, 64px); margin: 6px 0 14px; line-height: 1; }
+    .stars { font-size: clamp(36px, 9vmin, 60px); letter-spacing: 4px; margin: 8px 0; }
+    .trophies { font-size: clamp(16px, 3.5vmin, 22px); margin: 8px 0; color: #886; }
   </style>
 </head>
 <body>
-  <div id="score" class="hidden" aria-live="polite">✨ 0 / 5</div>
+  <div id="topBar" class="hidden"><span id="score">✨ 0 / 5</span><span id="trophy">🏆 0</span></div>
+  <div id="task" class="hidden"></div>
   <div id="field"></div>
   <div id="bubble" class="hidden">Ням!</div>
   <div id="pet" class="hidden">🦄</div>
 
-  <div id="startOverlay" class="overlay">
+  <div id="petOverlay" class="overlay">
     <div class="card">
-      <div class="emojiRow">🦄🐰🐱</div>
-      <h1>Кого покормим?</h1>
-      <p>Выбери друга</p>
-      <div class="petGrid">
-        <button class="petBtn" data-pet="unicorn"><span class="emoji">🦄</span><span class="name">Единорог</span></button>
-        <button class="petBtn" data-pet="bunny"><span class="emoji">🐰</span><span class="name">Зайка</span></button>
-        <button class="petBtn" data-pet="kitty"><span class="emoji">🐱</span><span class="name">Котёнок</span></button>
-        <button class="petBtn" data-pet="puppy"><span class="emoji">🐶</span><span class="name">Щенок</span></button>
+      <div class="emojiRow">🎮</div>
+      <h1>Выбери друга</h1>
+      <div class="petGrid" id="petGrid"></div>
+    </div>
+  </div>
+
+  <div id="modeOverlay" class="overlay hidden">
+    <div class="card">
+      <div class="emojiRow" id="chosenPetEmoji">🦄</div>
+      <h1>Как будем играть?</h1>
+      <div class="modeGrid">
+        <button class="modeBtn" data-mode="feed">
+          <span class="emoji">🍓</span>
+          <span><span class="name">Покорми</span><span class="desc">Нажимай на еду</span></span>
+        </button>
+        <button class="modeBtn" data-mode="voice">
+          <span class="emoji">🔊</span>
+          <span><span class="name">Найди по голосу</span><span class="desc">Слушай и ищи</span></span>
+        </button>
+        <button class="modeBtn" data-mode="color">
+          <span class="emoji">🎨</span>
+          <span><span class="name">Собери по цвету</span><span class="desc">Найди нужный цвет</span></span>
+        </button>
       </div>
+      <button id="backToPets" class="bigBtn" type="button">← Назад</button>
     </div>
   </div>
 
   <div id="winOverlay" class="overlay hidden">
     <div class="card">
       <div class="emojiRow">🎉💖🎆</div>
-      <h1>Молодец!</h1>
-      <p>Питомец сыт и доволен!</p>
+      <h1 id="winTitle">Молодец!</h1>
+      <div class="stars" id="stars">⭐⭐⭐</div>
+      <p id="winText">Питомец доволен!</p>
       <button id="againBtn" class="bigBtn" type="button">Ещё!</button>
+      <button id="menuBtn" class="bigBtn" type="button">Другой друг</button>
     </div>
   </div>
 
   <script>
     (() => {
-      const COUNT = 5;
+      const GOAL = 5;
       const field = document.getElementById('field');
       const scoreEl = document.getElementById('score');
+      const trophyEl = document.getElementById('trophy');
+      const topBar = document.getElementById('topBar');
+      const task = document.getElementById('task');
       const pet = document.getElementById('pet');
       const bubble = document.getElementById('bubble');
-      const startOverlay = document.getElementById('startOverlay');
+      const petOverlay = document.getElementById('petOverlay');
+      const modeOverlay = document.getElementById('modeOverlay');
       const winOverlay = document.getElementById('winOverlay');
+      const chosenPetEmoji = document.getElementById('chosenPetEmoji');
+      const petGrid = document.getElementById('petGrid');
       const againBtn = document.getElementById('againBtn');
+      const menuBtn = document.getElementById('menuBtn');
+      const backToPets = document.getElementById('backToPets');
+      const starsEl = document.getElementById('stars');
+      const winTitle = document.getElementById('winTitle');
+      const winText = document.getElementById('winText');
 
       const pets = {
-        unicorn: { emoji: '🦄', name: 'Единорог', foods: ['🍓','⭐','🌸','💖','🧁','','🌈',''] },
-        bunny:   { emoji: '🐰', name: 'Зайка',    foods: ['🥕','🍎','','🍐','','🥬','','🥒'] },
-        kitty:   { emoji: '🐱', name: 'Котёнок',  foods: ['🐟','🥛','🍗','','🧶','','🐠',''] },
-        puppy:   { emoji: '🐶', name: 'Щенок',    foods: ['🦴','','🥩','','🍗','','🍪',''] }
+        unicorn: { emoji: '🦄', name: 'Единорог', foods: ['🍓','⭐','🌸','💖','🧁','🍎','🌈','🍪'] },
+        bunny:   { emoji: '🐰', name: 'Зайка',    foods: ['🥕','🍎','🍓','🍐','🍌','🥬','🍉','🥒'] },
+        kitty:   { emoji: '🐱', name: 'Котёнок',  foods: ['🐟','🥛','🍗','🧀','🥚','🍖','🐭','🐠'] },
+        puppy:   { emoji: '🐶', name: 'Щенок',    foods: ['🦴','🍖','🥩','🎾','🍗','🥕','🍪','🥓'] },
+        panda:   { emoji: '🐼', name: 'Панда',    foods: ['🎋','🍃','🍎','🥕','🍌','🍉','🍓','🍐'] },
+        fox:     { emoji: '🦊', name: 'Лисёнок',  foods: ['🍇','🍒','🐭','🥚','🍗','🍎','🍓','🐟'] }
       };
 
-      const praises = ['Ням!','Волшебно!','Спасибо!','Ура!','Вкусно!','Как вкусно!','Ещё!'];
+      const colorItems = {
+        red:    { name: 'красное',  items: ['🍓','🍎','🍒','🍉','🌹','🍅','🎈','❤️'] },
+        yellow: { name: 'жёлтое',  items: ['🍌','⭐','🌞','🌼','🍋','🧀','🌟','🟡'] },
+        green:  { name: 'зелёное', items: ['🥒','🥬','🍏','🐸','🌿','🥦','🍐','🍀'] },
+        blue:   { name: 'синее',   items: ['💙','🐳','🐟','🫐','🧿','🌊','🧊','🔵'] }
+      };
+
+      const decoyEmojis = ['🎩','🎲','🎸','🎁','📚','🔑','⚽','🎈','🪁','🧸','🎭','🎪','🏀','🎯'];
+
+      const praises = ['Ням!','Волшебно!','Спасибо!','Ура!','Вкусно!','Как вкусно!','Ещё!','Супер!','Класс!'];
       const countWords = ['один','два','три','четыре','пять'];
 
       let score = 0;
+      let mistakes = 0;
       let locked = true;
       let bubbleTimer = null;
       let audioCtx = null;
       let currentPet = null;
+      let currentMode = null;
+      let currentTarget = null;
+      let roundStart = 0;
+      let totalMs = 0;
+      let trophies = parseInt(localStorage.getItem('trophies') || '0', 10);
+      let voicesLoaded = false;
+      let ruVoice = null;
 
       document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      // === ГОЛОС: правильная инициализация на Android WebView ===
+      function loadVoices() {
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        if (voices && voices.length) {
+          ruVoice = voices.find((v) => (v.lang || '').toLowerCase().startsWith('ru')) || null;
+          voicesLoaded = true;
+        }
+      }
+      if ('speechSynthesis' in window) {
+        loadVoices();
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
 
       function ensureAudio() {
         try {
@@ -216,8 +301,13 @@
         note(f * 2, 0.03, 0.14, 'sine', 0.08);
       }
 
+      function playError() {
+        note(180, 0, 0.18, 'sawtooth', 0.15);
+        note(120, 0.15, 0.25, 'sawtooth', 0.12);
+      }
+
       function playWin() {
-        const melody = [0, 4, 7, 12, 16, 19];
+        const melody = [0, 4, 7, 12, 16, 19, 24];
         melody.forEach((semi, i) => {
           note(261.63 * Math.pow(2, semi / 12), i * 0.12, 0.3, 'triangle', 0.16);
         });
@@ -227,17 +317,20 @@
         try {
           if (!('speechSynthesis' in window)) return;
           window.speechSynthesis.cancel();
+          loadVoices();
           const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'ru-RU'; u.rate = 0.92; u.pitch = 1.25;
-          const voices = window.speechSynthesis.getVoices();
-          const ru = voices.find((v) => (v.lang || '').toLowerCase().startsWith('ru'));
-          if (ru) u.voice = ru;
+          u.lang = 'ru-RU';
+          u.rate = 0.92;
+          u.pitch = 1.25;
+          u.volume = 1.0;
+          if (ruVoice) u.voice = ruVoice;
           window.speechSynthesis.speak(u);
         } catch (e) {}
       }
 
       function updateScore() {
-        scoreEl.textContent = '✨ ' + score + ' / ' + COUNT;
+        scoreEl.textContent = '✨ ' + score + ' / ' + GOAL;
+        trophyEl.textContent = '🏆 ' + trophies;
       }
 
       function randomInt(min, max) {
@@ -246,6 +339,15 @@
 
       function randomItem(arr) {
         return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
       }
 
       function showBubble(text) {
@@ -263,11 +365,11 @@
         showBubble(randomItem(praises));
       }
 
-      function sparkleAt(el) {
+      function sparkleAt(el, emoji) {
         const rect = el.getBoundingClientRect();
         const s = document.createElement('div');
         s.className = 'sparkle';
-        s.textContent = '✨';
+        s.textContent = emoji || '✨';
         s.style.left = (rect.left + rect.width / 2) + 'px';
         s.style.top = (rect.top + rect.height / 2) + 'px';
         document.body.appendChild(s);
@@ -275,34 +377,64 @@
       }
 
       function fireworks() {
-        const emojis = ['🎆','🎇','✨','🎉','','⭐','💖','🌈'];
-        for (let i = 0; i < 14; i++) {
+        const emojis = ['🎆','🎇','✨','🎉','🎊','⭐','💖','🌈','🎈','🌟'];
+        for (let i = 0; i < 20; i++) {
           setTimeout(() => {
             const f = document.createElement('div');
             f.className = 'firework';
             f.textContent = randomItem(emojis);
-            f.style.left = randomInt(10, 90) + '%';
-            f.style.top = randomInt(20, 60) + '%';
+            f.style.left = randomInt(8, 92) + '%';
+            f.style.top = randomInt(15, 65) + '%';
             document.body.appendChild(f);
             setTimeout(() => { f.remove(); }, 1500);
-          }, i * 150);
+          }, i * 120);
         }
       }
 
       function makePositions(count) {
         const positions = [];
         let tries = 0;
-        while (positions.length < count && tries < 800) {
+        while (positions.length < count && tries < 1000) {
           tries++;
           const x = randomInt(6, 72);
-          const y = randomInt(18, 54);
+          const y = randomInt(22, 58);
           const tooClose = positions.some((p) => Math.hypot(p.x - x, p.y - y) < 24);
           if (!tooClose) positions.push({ x, y });
         }
         while (positions.length < count) {
-          positions.push({ x: 8 + positions.length * 16, y: 22 + (positions.length % 2) * 18 });
+          positions.push({ x: 8 + positions.length * 14, y: 30 + (positions.length % 2) * 18 });
         }
         return positions;
+      }
+
+      // === РЕЖИМЫ ===
+      function correctAnswer(btn) {
+        btn.dataset.done = '1';
+        btn.classList.add('pop');
+        setTimeout(() => { btn.remove(); }, 420);
+        score += 1;
+        updateScore();
+        playCollect(score - 1);
+        sparkleAt(btn, '⭐');
+        petHappy();
+        if (score <= countWords.length) speak(countWords[score - 1]);
+        if (score >= GOAL) {
+          locked = true;
+          totalMs += Date.now() - roundStart;
+          setTimeout(win, 650);
+        } else {
+          setTimeout(nextRound, 550);
+        }
+      }
+
+      function wrongAnswer(btn) {
+        mistakes++;
+        playError();
+        btn.classList.remove('wrong');
+        void btn.offsetWidth;
+        btn.classList.add('wrong');
+        if (navigator.vibrate) navigator.vibrate([15, 30, 15]);
+        showBubble('Попробуй ещё!');
       }
 
       function onTap(e) {
@@ -310,76 +442,191 @@
         if (locked) return;
         const btn = e.currentTarget;
         if (!btn || btn.dataset.done === '1') return;
-        btn.dataset.done = '1';
-        btn.classList.add('pop');
-        setTimeout(() => { btn.remove(); }, 420);
-        score += 1;
-        updateScore();
-        playCollect(score - 1);
-        sparkleAt(btn);
-        petHappy();
-        if (score <= countWords.length) speak(countWords[score - 1]);
-        if (score >= COUNT) {
-          locked = true;
-          setTimeout(win, 650);
+
+        if (currentMode === 'feed') {
+          correctAnswer(btn);
+        } else if (currentMode === 'voice' || currentMode === 'color') {
+          if (btn.dataset.correct === '1') {
+            correctAnswer(btn);
+          } else {
+            wrongAnswer(btn);
+          }
         }
       }
 
-      function spawnRound() {
+      function nextRound() {
         field.innerHTML = '';
-        score = 0;
-        updateScore();
-        const positions = makePositions(COUNT);
-        positions.forEach((pos) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'item';
-          btn.textContent = randomItem(currentPet.foods);
-          btn.setAttribute('aria-label', 'Угощение');
-          btn.style.left = pos.x + '%';
-          btn.style.top = pos.y + '%';
-          btn.dataset.done = '0';
-          btn.addEventListener('pointerdown', onTap, { passive: false });
-          field.appendChild(btn);
-        });
+        const positions = makePositions(8);
+
+        if (currentMode === 'feed') {
+          const foods = currentPet.foods;
+          const pool = shuffle(foods.concat(foods)).slice(0, 8);
+          positions.forEach((pos, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'item';
+            btn.textContent = pool[i];
+            btn.style.left = pos.x + '%';
+            btn.style.top = pos.y + '%';
+            btn.dataset.done = '0';
+            btn.addEventListener('pointerdown', onTap, { passive: false });
+            field.appendChild(btn);
+          });
+          task.textContent = '🍽️ Нажимай на еду!';
+        }
+        else if (currentMode === 'voice') {
+          const pool = shuffle(currentPet.foods).slice(0, 8);
+          const target = randomItem(pool);
+          currentTarget = target;
+          positions.forEach((pos, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'item';
+            btn.textContent = pool[i];
+            btn.style.left = pos.x + '%';
+            btn.style.top = pos.y + '%';
+            btn.dataset.done = '0';
+            btn.dataset.correct = pool[i] === target ? '1' : '0';
+            btn.addEventListener('pointerdown', onTap, { passive: false });
+            field.appendChild(btn);
+          });
+          task.textContent = '🔊 Найди: ' + target;
+          setTimeout(() => speak('Найди ' + target), 200);
+        }
+        else if (currentMode === 'color') {
+          const colorKeys = Object.keys(colorItems);
+          const colorKey = randomItem(colorKeys);
+          const color = colorItems[colorKey];
+          currentTarget = color.name;
+          const correct = shuffle(color.items).slice(0, 3);
+          const wrong = [];
+          while (wrong.length < 5) {
+            const rk = randomItem(colorKeys.filter((k) => k !== colorKey));
+            const ri = randomItem(colorItems[rk].items);
+            if (!wrong.includes(ri)) wrong.push(ri);
+          }
+          const pool = shuffle(correct.concat(wrong));
+          const correctSet = new Set(correct);
+          positions.forEach((pos, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'item';
+            btn.textContent = pool[i];
+            btn.style.left = pos.x + '%';
+            btn.style.top = pos.y + '%';
+            btn.dataset.done = '0';
+            btn.dataset.correct = correctSet.has(pool[i]) ? '1' : '0';
+            btn.addEventListener('pointerdown', onTap, { passive: false });
+            field.appendChild(btn);
+          });
+          task.textContent = '🎨 Собери ' + color.name + '!';
+          setTimeout(() => speak('Собери ' + color.name), 200);
+        }
       }
 
-      function startGame(petKey) {
+      function startGame(petKey, mode) {
         ensureAudio();
         currentPet = pets[petKey];
+        currentMode = mode;
         pet.textContent = currentPet.emoji;
         pet.classList.remove('hidden');
-        scoreEl.classList.remove('hidden');
-        startOverlay.classList.add('hidden');
+        topBar.classList.remove('hidden');
+        task.classList.remove('hidden');
+        petOverlay.classList.add('hidden');
+        modeOverlay.classList.add('hidden');
         winOverlay.classList.add('hidden');
         locked = false;
-        spawnRound();
-        speak('Покорми ' + currentPet.name.toLowerCase() + '!');
+        score = 0;
+        mistakes = 0;
+        totalMs = 0;
+        roundStart = Date.now();
+        updateScore();
+        nextRound();
+        if (mode === 'feed') {
+          speak('Покорми ' + currentPet.name.toLowerCase() + '!');
+        }
       }
 
       function win() {
         winOverlay.classList.remove('hidden');
         playWin();
         fireworks();
-        showBubble(currentPet.name + ' доволен!');
-        speak('Молодец! ' + currentPet.name + ' сыт!');
+
+        const avgMs = totalMs / GOAL;
+        let starsCount = 1;
+        if (mistakes === 0 && avgMs < 2500) starsCount = 3;
+        else if (mistakes <= 1 && avgMs < 4000) starsCount = 2;
+
+        starsEl.textContent = '⭐'.repeat(starsCount) + '☆'.repeat(3 - starsCount);
+        winTitle.textContent = starsCount === 3 ? 'Великолепно!' : starsCount === 2 ? 'Молодец!' : 'Хорошо!';
+        winText.textContent = currentPet.name + ' сыт и доволен!';
+
+        trophies += starsCount;
+        localStorage.setItem('trophies', trophies);
+        updateScore();
+
+        speak('Молодец! ' + currentPet.name + ' сыт! Получаешь ' + starsCount + ' звезды!');
       }
 
-      document.querySelectorAll('.petBtn').forEach((btn) => {
+      // === МЕНЮ ===
+      function buildPetGrid() {
+        petGrid.innerHTML = '';
+        Object.keys(pets).forEach((key) => {
+          const p = pets[key];
+          const btn = document.createElement('button');
+          btn.className = 'petBtn';
+          btn.innerHTML = `<span class="emoji">${p.emoji}</span><span class="name">${p.name}</span>`;
+          btn.addEventListener('click', () => {
+            chosenPetEmoji.textContent = p.emoji;
+            petOverlay.classList.add('hidden');
+            modeOverlay.classList.remove('hidden');
+            btn.dataset.pet = key;
+            document.querySelectorAll('.modeBtn').forEach((mb) => {
+              mb.dataset.pet = key;
+            });
+          });
+          petGrid.appendChild(btn);
+        });
+      }
+
+      document.querySelectorAll('.modeBtn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          startGame(btn.dataset.pet);
+          const petKey = btn.dataset.pet;
+          const mode = btn.dataset.mode;
+          startGame(petKey, mode);
         });
       });
 
+      backToPets.addEventListener('click', () => {
+        modeOverlay.classList.add('hidden');
+        petOverlay.classList.remove('hidden');
+      });
+
       againBtn.addEventListener('click', () => {
-        startOverlay.classList.remove('hidden');
         winOverlay.classList.add('hidden');
+        locked = false;
+        score = 0;
+        mistakes = 0;
+        totalMs = 0;
+        roundStart = Date.now();
+        updateScore();
+        nextRound();
+      });
+
+      menuBtn.addEventListener('click', () => {
+        winOverlay.classList.add('hidden');
+        topBar.classList.add('hidden');
+        task.classList.add('hidden');
         pet.classList.add('hidden');
-        scoreEl.classList.add('hidden');
         field.innerHTML = '';
+        petOverlay.classList.remove('hidden');
       });
 
       window.addEventListener('pointerdown', ensureAudio, { once: true });
+      window.addEventListener('pointerdown', () => { loadVoices(); }, { once: true });
+
+      buildPetGrid();
+      updateScore();
     })();
   </script>
 </body>
