@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#ffd9ec">
+  <title>Угости единорога</title>
+  <style>
+    :root {
+      --pink: #ff7eb3;
+      --text: #5b3b52;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255,255,255,.75) 0 12px, transparent 13px),
+        radial-gradient(circle at 82% 26%, rgba(255,255,255,.55) 0 16px, transparent 17px),
+        radial-gradient(circle at 55% 82%, rgba(255,255,255,.45) 0 18px, transparent 19px),
+        linear-gradient(180deg, #ffd9ec 0%, #cdefff 55%, #eaffd8 100%);
+      color: var(--text);
+    }
+
+    button:focus {
+      outline: none;
+    }
+
+    #score {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: rgba(255,255,255,.92);
+      border-radius: 999px;
+      padding: .45em 1em;
+      font-size: clamp(24px, 6vmin, 42px);
+      font-weight: 800;
+      box-shadow: 0 6px 0 rgba(0,0,0,.08);
+      white-space: nowrap;
+    }
+
+    #field {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .item {
+      position: absolute;
+      width: clamp(84px, 20vmin, 140px);
+      height: clamp(84px, 20vmin, 140px);
+      border: 0;
+      border-radius: 28px;
+      background: rgba(255,255,255,.62);
+      box-shadow: 0 8px 0 rgba(0,0,0,.08), 0 0 0 4px rgba(255,255,255,.35);
+      font-size: clamp(52px, 13vmin, 92px);
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform .12s ease;
+      padding: 0;
+      animation: appear .25s ease;
+    }
+
+    .item:active {
+      transform: scale(.94);
+    }
+
+    .item.pop {
+      pointer-events: none;
+      animation: pop .38s ease-out forwards;
+    }
+
+    @keyframes appear {
+      from {
+        transform: scale(0);
+        opacity: .3;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes pop {
+      0% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      70% {
+        transform: scale(1.18);
+        opacity: .9;
+      }
+      100% {
+        transform: scale(0);
+        opacity: 0;
+      }
+    }
+
+    #pet {
+      position: fixed;
+      left: 50%;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      font-size: clamp(72px, 20vmin, 140px);
+      z-index: 8;
+      filter: drop-shadow(0 8px 6px rgba(0,0,0,.12));
+    }
+
+    #pet.happy {
+      animation: petJump .45s ease;
+    }
+
+    @keyframes petJump {
+      0%, 100% {
+        transform: translateX(-50%) scale(1);
+      }
+      45% {
+        transform: translateX(-50%) scale(1.18) rotate(-7deg);
+      }
+    }
+
+    #bubble {
+      position: fixed;
+      left: 50%;
+      bottom: calc(max(14px, env(safe-area-inset-bottom)) + clamp(92px, 25vmin, 175px));
+      transform: translateX(-50%);
+      z-index: 9;
+      background: rgba(255,255,255,.95);
+      border-radius: 20px;
+      padding: .35em .8em;
+      font-size: clamp(22px, 5vmin, 38px);
+      font-weight: 800;
+      box-shadow: 0 6px 0 rgba(0,0,0,.08);
+      white-space: nowrap;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .sparkle {
+      position: fixed;
+      z-index: 12;
+      pointer-events: none;
+      font-size: clamp(28px, 6vmin, 44px);
+      transform: translate(-50%, -50%);
+      animation: sparkleUp .75s ease-out forwards;
+    }
+
+    @keyframes sparkleUp {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(.8);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -135%) scale(1.7);
+      }
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(255, 245, 250, .86);
+    }
+
+    .card {
+      width: min(92vw, 460px);
+      background: rgba(255,255,255,.96);
+      border-radius: 34px;
+      box-shadow: 0 12px 0 rgba(0,0,0,.08);
+      padding: 28px 22px;
+      text-align: center;
+    }
+
+    .card h1 {
+      margin: 0 0 12px;
+      font-size: clamp(30px, 7vmin, 48px);
+      line-height: 1.08;
+    }
+
+    .card p {
+      margin: 0 0 20px;
+      font-size: clamp(20px, 4.5vmin, 30px);
+      line-height: 1.25;
+    }
+
+    .bigBtn {
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ff98c5, #ff6ba9);
+      color: white;
+      font-weight: 900;
+      font-size: clamp(26px, 6.5vmin, 44px);
+      padding: .58em 1.2em;
+      box-shadow: 0 8px 0 rgba(0,0,0,.12);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .bigBtn:active {
+      transform: translateY(3px);
+      box-shadow: 0 5px 0 rgba(0,0,0,.12);
+    }
+
+    .emojiRow {
+      font-size: clamp(42px, 10vmin, 72px);
+      margin: 10px 0 18px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="score" aria-live="polite">✨ 0 / 5</div>
+  <div id="field"></div>
+  <div id="bubble" class="hidden">Ням!</div>
+  <div id="pet">🦄</div>
+
+  <div id="startOverlay" class="overlay">
+    <div class="card">
+      <div class="emojiRow">🦄⭐</div>
+      <h1>Угости единорога</h1>
+      <p>Нажимай пальчиком на звёздочки и вкусняшки. Единорог будет радоваться!</p>
+      <button id="startBtn" class="bigBtn" type="button">Играть</button>
+    </div>
+  </div>
+
+  <div id="winOverlay" class="overlay hidden">
+    <div class="card">
+      <div class="emojiRow">🎉🦄💖</div>
+      <h1>Молодец!</h1>
+      <p>Единорог наелся и очень доволен.</p>
+      <button id="againBtn" class="bigBtn" type="button">Ещё!</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const COUNT = 5;
+
+      const field = document.getElementById('field');
+      const scoreEl = document.getElementById('score');
+      const pet = document.getElementById('pet');
+      const bubble = document.getElementById('bubble');
+      const startOverlay = document.getElementById('startOverlay');
+      const winOverlay = document.getElementById('winOverlay');
+      const startBtn = document.getElementById('startBtn');
+      const againBtn = document.getElementById('againBtn');
+
+      const foods = ['🍓', '⭐', '🌸', '', '🧁', '🍎', '🌈', '🍪'];
+      const praises = ['Ням!', 'Волшебно!', 'Спасибо!', 'Ура!', 'Вкусно!'];
+      const countWords = ['один', 'два', 'три', 'четыре', 'пять'];
+
+      let score = 0;
+      let locked = true;
+      let bubbleTimer = null;
+      let audioCtx = null;
+
+      document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      function ensureAudio() {
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        } catch (e) {}
+      }
+
+      function note(freq, delay = 0, duration = 0.2, type = 'triangle', volume = 0.18) {
+        if (!audioCtx) return;
+
+        try {
+          const t = audioCtx.currentTime + delay;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = type;
+          osc.frequency.value = freq;
+
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(volume, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(t);
+          osc.stop(t + duration + 0.05);
+        } catch (e) {}
+      }
+
+      function playCollect(index) {
+        const base = [261.63, 329.63, 392.0, 440.0, 523.25];
+        const f = base[index % base.length];
+
+        note(f, 0, 0.22, 'triangle', 0.2);
+        note(f * 2, 0.03, 0.14, 'sine', 0.08);
+      }
+
+      function playWin() {
+        const melody = [0, 4, 7, 12, 16];
+
+        melody.forEach((semi, i) => {
+          note(261.63 * Math.pow(2, semi / 12), i * 0.12, 0.3, 'triangle', 0.16);
+        });
+      }
+
+      function speak(text) {
+        try {
+          if (!('speechSynthesis' in window)) return;
+
+          window.speechSynthesis.cancel();
+
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'ru-RU';
+          u.rate = 0.92;
+          u.pitch = 1.25;
+
+          const voices = window.speechSynthesis.getVoices();
+          const ru = voices.find((v) => (v.lang || '').toLowerCase().startsWith('ru'));
+
+          if (ru) u.voice = ru;
+
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      function updateScore() {
+        scoreEl.textContent = '✨ ' + score + ' / ' + COUNT;
+      }
+
+      function randomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function randomItem(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function showBubble(text) {
+        bubble.textContent = text;
+        bubble.classList.remove('hidden');
+
+        clearTimeout(bubbleTimer);
+        bubbleTimer = setTimeout(() => {
+          bubble.classList.add('hidden');
+        }, 900);
+      }
+
+      function petHappy() {
+        pet.classList.remove('happy');
+        void pet.offsetWidth;
+        pet.classList.add('happy');
+
+        if (navigator.vibrate) navigator.vibrate(18);
+
+        showBubble(randomItem(praises));
+      }
+
+      function sparkleAt(el) {
+        const rect = el.getBoundingClientRect();
+
+        const s = document.createElement('div');
+        s.className = 'sparkle';
+        s.textContent = '✨';
+        s.style.left = (rect.left + rect.width / 2) + 'px';
+        s.style.top = (rect.top + rect.height / 2) + 'px';
+
+        document.body.appendChild(s);
+
+        setTimeout(() => {
+          s.remove();
+        }, 800);
+      }
+
+      function makePositions(count) {
+        const positions = [];
+        let tries = 0;
+
+        while (positions.length < count && tries < 800) {
+          tries++;
+
+          const x = randomInt(6, 72);
+          const y = randomInt(18, 54);
+
+          const tooClose = positions.some((p) => {
+            return Math.hypot(p.x - x, p.y - y) < 24;
+          });
+
+          if (!tooClose) {
+            positions.push({ x, y });
+          }
+        }
+
+        while (positions.length < count) {
+          positions.push({
+            x: 8 + positions.length * 16,
+            y: 22 + (positions.length % 2) * 18
+          });
+        }
+
+        return positions;
+      }
+
+      function onTap(e) {
+        e.preventDefault();
+
+        if (locked) return;
+
+        const btn = e.currentTarget;
+
+        if (!btn || btn.dataset.done === '1') return;
+
+        btn.dataset.done = '1';
+        btn.classList.add('pop');
+
+        setTimeout(() => {
+          btn.remove();
+        }, 420);
+
+        score += 1;
+
+        updateScore();
+        playCollect(score - 1);
+        sparkleAt(btn);
+        petHappy();
+
+        if (score <= countWords.length) {
+          speak(countWords[score - 1]);
+        }
+
+        if (score >= COUNT) {
+          locked = true;
+          setTimeout(win, 650);
+        }
+      }
+
+      function spawnRound() {
+        field.innerHTML = '';
+        score = 0;
+        updateScore();
+
+        const positions = makePositions(COUNT);
+
+        positions.forEach((pos) => {
+          const btn = document.createElement('button');
+
+          btn.type = 'button';
+          btn.className = 'item';
+          btn.textContent = randomItem(foods);
+          btn.setAttribute('aria-label', 'Угощение');
+
+          btn.style.left = pos.x + '%';
+          btn.style.top = pos.y + '%';
+
+          btn.dataset.done = '0';
+
+          btn.addEventListener('pointerdown', onTap, { passive: false });
+
+          field.appendChild(btn);
+        });
+      }
+
+      function startGame() {
+        ensureAudio();
+
+        startOverlay.classList.add('hidden');
+        winOverlay.classList.add('hidden');
+
+        locked = false;
+
+        spawnRound();
+
+        speak('Нажимай на угощение');
+      }
+
+      function win() {
+        winOverlay.classList.remove('hidden');
+
+        playWin();
+        showBubble('Единорог доволен!');
+        speak('Молодец! Единорог доволен!');
+      }
+
+      startBtn.addEventListener('click', () => {
+        ensureAudio();
+        startGame();
+      });
+
+      againBtn.addEventListener('click', () => {
+        ensureAudio();
+        startGame();
+      });
+
+      window.addEventListener('pointerdown', ensureAudio, { once: true });
+
+      updateScore();
+    })();
+  </script>
+</body>
+</html>
